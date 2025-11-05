@@ -10,8 +10,15 @@ function Register() {
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
 
-  function submit() {
-    console.log(email, password, name);
+  const submit = async () => {
+    const registerData = {email, password, name};
+    try {
+      const response = await axios.post('http://localhost:5005/user/auth/register', registerData);
+      localStorage.setItem('token', response.data.token);
+      console.log(response);
+    } catch (error) {
+      console.log(error);
+    }
   }
 
   return (
