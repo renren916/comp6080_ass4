@@ -11,6 +11,10 @@ function Dashboard(props) {
     }
   }, [props.token]);
 
+  if (!props.token) {
+    return null;
+  }
+
   return (
     <div>
       <h2>Welcome to the Dashboard</h2>
