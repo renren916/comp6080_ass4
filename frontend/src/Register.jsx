@@ -7,7 +7,7 @@ import Typography from '@mui/material/Typography';
 import axios from 'axios';
 import ErrorPopup from './ErrorPopup.jsx';
 
-//test 
+// test 
 // Accept props to get setToken
 function Register(props) { 
   const navigate = useNavigate();
