@@ -16,13 +16,27 @@ function MyListings(props) {
   const fetchMyListings = useCallback(async () => {
     setLoading(true);
     try {
-      const response = await axios.get('http://localhost:5005/listings');
-      const filteredListings = response.data.listings.filter(listing => listing.owner === userEmail);
-      setMyListings(filteredListings);
+      const allListingsResponse = await axios.get('http://localhost:5005/listings');
+      const basicListings = allListingsResponse.data.listings.filter(listing => {
+        return listing.owner === userEmail;
+      });
+      const detailPromises = basicListings.map(listing =>
+        axios.get(`http://localhost:5005/listings/${listing.id}`)
+      );
+      const detailResponses = await Promise.all(detailPromises);
+      const fullListings = basicListings.map((basicListing, index) => {
+        const detailData = detailResponses[index].data;
+        return {
+          ...basicListing, // This provides 'id' and 'owner'
+          ...detailData,   // This provides 'metadata', 'reviews', 'thumbnail' etc.
+        };
+      });
+      setMyListings(fullListings);
     } catch (err) {
       setError(err.response?.data?.error || 'An unknown error occurred while fetching listings.');
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }, [userEmail]);
 
   useEffect(() => {
