@@ -25,7 +25,7 @@ function MyListings(props) {
       );
       const detailResponses = await Promise.all(detailPromises);
       const fullListings = basicListings.map((basicListing, index) => {
-        const detailData = detailResponses[index].data;
+        const detailData = detailResponses[index].data.listing;
         return {
           ...basicListing, // This provides 'id' and 'owner'
           ...detailData,   // This provides 'metadata', 'reviews', 'thumbnail' etc.

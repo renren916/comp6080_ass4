@@ -31,7 +31,7 @@ function ListingCard({ listing, token, onDelete }) {
   const youtubeID = getYouTubeID(youtubeUrl);
 
   return (
-    <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column', width: 345 }}>
       {youtubeID ? (
         <CardMedia
           component="iframe"

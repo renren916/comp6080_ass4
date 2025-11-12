@@ -41,7 +41,7 @@ function App() {
   
   return (
     <div>
-      <AppBar position="static">
+      <AppBar position="fixed">
         <Toolbar>
           <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
             AirBrB
@@ -62,7 +62,7 @@ function App() {
         </Toolbar>
       </AppBar>
 
-      <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
+      <Container maxWidth="lg" sx={{ pt: 12, mb: 4 }}>
         <Routes>
           {token !== 'CHECKING' && (
             <>
