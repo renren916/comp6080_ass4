@@ -58,6 +58,37 @@ function CreateListing(props) {
     }
   };
 
+  const handleAddRoom = () => {
+    setBedroomSetup([...bedroomSetup, { id: uuidv4(), bedTypes: [] }]);
+  };
+
+  const handleRemoveRoom = (roomId) => {
+    if (bedroomSetup.length <= 1) {
+      setError('At least one bedroom is required.');
+      return;
+    }
+    setBedroomSetup(bedroomSetup.filter((room) => room.id !== roomId));
+  };
+
+  const handleAddBedToRoom = (roomId, bedType) => {
+    setBedroomSetup(bedroomSetup.map((room) => {
+      if (room.id === roomId) {
+        return { ...room, bedTypes: [...room.bedTypes, bedType] };
+      }
+      return room;
+    }));
+  };
+
+  const handleRemoveBedFromRoom = (roomId, bedIndex) => {
+    setBedroomSetup(bedroomSetup.map((room) => {
+      if (room.id === roomId) {
+        const newBedTypes = [...room.bedTypes];
+        newBedTypes.splice(bedIndex, 1);
+        return { ...room, bedTypes: newBedTypes };
+      }
+      return room;
+    }));
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault(); // Stop page reload
