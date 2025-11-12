@@ -5,6 +5,7 @@ import { Box, Button, Typography, Grid, CircularProgress } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import ErrorPopup from './ErrorPopup.jsx';
 import ListingCard from './ListingCard.jsx';
+import PublishModal from './PublishModal.jsx';
 
 function MyListings(props) {
   const { token, userEmail } = props;
@@ -12,6 +13,9 @@ function MyListings(props) {
   const [myListings, setMyListings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  const [publishModalOpen, setPublishModalOpen] = useState(false);
+  const [selectedListingId, setSelectedListingId] = useState(null);
 
   const fetchMyListings = useCallback(async () => {
     setLoading(true);
@@ -66,6 +70,11 @@ function MyListings(props) {
     }
   };
 
+  const handleOpenPublishModal = (listingId) => {
+    setSelectedListingId(listingId);
+    setPublishModalOpen(true);
+  };
+
   if (loading) {
     return (
       <CircularProgress sx={{ display: 'block', margin: 'auto' }} />
@@ -75,6 +84,18 @@ function MyListings(props) {
   return (
     <Box>
       <ErrorPopup error={error} setError={setError} />
+      {selectedListingId && (
+        <PublishModal
+          open={publishModalOpen}
+          onClose={() => setPublishModalOpen(false)}
+          listingId={selectedListingId}
+          token={token}
+          onCompletePublish={() => {
+            setPublishModalOpen(false); // Close modal on success
+            fetchMyListings(); // Refresh the list
+          }}
+        />
+      )}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
         <Typography variant="h4" component="h1">
           My Hosted Listings
@@ -98,7 +119,8 @@ function MyListings(props) {
               <ListingCard 
                 listing={listing} 
                 token={token} 
-                onDelete={handleDelete} 
+                onDelete={handleDelete}
+                onPublish={handleOpenPublishModal} 
               />
             </Grid>
           ))}

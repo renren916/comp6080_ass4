@@ -28,8 +28,8 @@ const getTotalBeds = (bedroomSetup) => {
   }, 0);
 };
 
-function ListingCard({ listing, token, onDelete }) {
-  const { id, title, thumbnail, price, reviews, metadata } = listing;
+function ListingCard({ listing, token, onDelete, onPublish }) {
+  const { id, title, thumbnail, price, reviews, metadata, published } = listing;
 
   const avgRating = getAverageRating(reviews);
   
@@ -62,10 +62,15 @@ function ListingCard({ listing, token, onDelete }) {
         />
       )}
       <CardContent sx={{ flexGrow: 1 }}>
-        <Typography gutterBottom variant="h6" component="h2" noWrap>
-          {title}
-        </Typography>
-        
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <Typography gutterBottom variant="h6" component="h2" noWrap sx={{ pr: 1 }}>
+            {title}
+          </Typography>
+          {published && (
+            <Chip label="Published" color="success" size="small" />
+          )}
+        </Box>
+
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
           {propertyType}
         </Typography>
@@ -93,21 +98,34 @@ function ListingCard({ listing, token, onDelete }) {
         </Typography>
       </CardContent>
       
-      <CardActions>
-        <Button 
-          size="small" 
-          component={Link} 
-          to={`/listings/edit/${id}`}
-        >
-          Edit
-        </Button>
-        <Button 
-          size="small" 
-          color="error"
-          onClick={() => onDelete(id)}
-        >
-          Delete
-        </Button>
+      <CardActions sx={{ justifyContent: 'space-between' }}>
+        <Box>
+          <Button 
+            size="small" 
+            component={Link} 
+            to={`/listings/edit/${id}`}
+          >
+            Edit
+          </Button>
+          <Button 
+            size="small" 
+            color="error"
+            onClick={() => onDelete(id)}
+          >
+            Delete
+          </Button>
+        </Box>
+
+        {!published && (
+          <Button 
+            size="small" 
+            color="primary"
+            variant="contained"
+            onClick={() => onPublish(id)}
+          >
+            Go Live
+          </Button>
+        )}
       </CardActions>
     </Card>
   );
