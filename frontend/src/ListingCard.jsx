@@ -1,4 +1,5 @@
-import { Card, CardMedia, CardContent, CardActions, Typography, Button, Box, Rating } from '@mui/material';
+import { Link } from 'react-router-dom';
+import { Card, CardMedia, CardContent, CardActions, Typography, Button, Box, Rating, Chip } from '@mui/material';
 import HotelIcon from '@mui/icons-material/Hotel';
 import BathtubIcon from '@mui/icons-material/Bathtub';
 
@@ -95,8 +96,8 @@ function ListingCard({ listing, token, onDelete }) {
       <CardActions>
         <Button 
           size="small" 
-          component="a" // Using 'a' tag as placeholder, replace with Link later
-          href={`/listings/edit/${id}`}
+          component={Link} 
+          to={`/listings/edit/${id}`}
         >
           Edit
         </Button>
