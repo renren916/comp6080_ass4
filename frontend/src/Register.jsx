@@ -22,7 +22,8 @@ function Register(props) {
     try {
       const response = await axios.post('http://localhost:5005/user/auth/register', registerData);
       localStorage.setItem('token', response.data.token);
-      props.setToken(response.data.token); // Set token in App state
+      localStorage.setItem('email', email);
+      props.setToken(response.data.token, email); // Set token in App state
       navigate('/dashboard'); // Redirect to dashboard
     } catch (error) {
       setError(error.response?.data?.error || 'An unknown error occurred.');

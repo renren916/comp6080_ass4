@@ -8,14 +8,23 @@ import { AppBar, Box, Toolbar, Typography, Button, Container } from '@mui/materi
 import Login from './Login.jsx';
 import Register from './Register.jsx';
 import Dashboard from './Dashboard.jsx';
+import MyListings from './MyListings.jsx';
+import CreateListing from './CreateListing.jsx';
 
 function App() {
 
   const [token, setToken] = useState('CHECKING');
+  const [userEmail, setUserEmail] = useState(null);
 
+  const handleSetToken = (newToken, newEmail) => {
+    setToken(newToken);
+    setUserEmail(newEmail);
+  }
   useEffect(() => {
     const lsToken = localStorage.getItem('token');
+    const lsEmail = localStorage.getItem('email');
     setToken(lsToken);
+    setUserEmail(lsEmail);
   }, []);
 
   const logout = async () => {
@@ -25,7 +34,9 @@ function App() {
       }
     });
     localStorage.removeItem('token');
+    localStorage.removeItem('email');
     setToken(null);
+    setUserEmail(null);
   }
   
   return (
@@ -55,10 +66,12 @@ function App() {
         <Routes>
           {token !== 'CHECKING' && (
             <>
-              <Route path="/" element={<Login setToken={setToken} />} />
-              <Route path="/login" element={<Login setToken={setToken} />} />
-              <Route path="/register" element={<Register setToken={setToken} />} />
+              <Route path="/" element={<Login setToken={handleSetToken} />} />
+              <Route path="/login" element={<Login setToken={handleSetToken} />} />
+              <Route path="/register" element={<Register setToken={handleSetToken} />} />
               <Route path='/dashboard' element={<Dashboard token={token} />} />
+              <Route path='/mylistings' element={<MyListings token={token} userEmail={userEmail} />} />
+              <Route path='/listings/new' element={<CreateListing token={token} />} />
             </>
           )}        
         </Routes>

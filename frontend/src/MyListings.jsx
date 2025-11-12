@@ -1,0 +1,97 @@
+import { useState, useEffect, useCallback } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import axios from 'axios';
+import { Box, Button, Typography, Grid, CircularProgress } from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
+import ErrorPopup from './ErrorPopup.jsx';
+import ListingCard from './ListingCard.jsx';
+
+function MyListings(props) {
+  const { token, userEmail } = props;
+  const navigate = useNavigate();
+  const [myListings, setMyListings] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const fetchMyListings = useCallback(async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get('http://localhost:5005/listings');
+      const filteredListings = response.data.listings.filter(listing => listing.owner === userEmail);
+      setMyListings(filteredListings);
+    } catch (err) {
+      setError(err.response?.data?.error || 'An unknown error occurred while fetching listings.');
+    }
+    setLoading(false);
+  }, [userEmail]);
+
+  useEffect(() => {
+    if (!token) {
+      navigate('/login');
+      return;
+    }
+    if (userEmail) {
+      fetchMyListings();
+    }
+  }, [token, userEmail, navigate, fetchMyListings]);
+
+  if (!token) {
+    return null;
+  }
+
+  const handleDelete = async (listingId) => {
+    try {
+      await axios.delete(`http://localhost:5005/listings/${listingId}`, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      fetchMyListings();
+    } catch (err) {
+      setError(err.response?.data?.error || 'An unknown error occurred while deleting listing.');
+    }
+  };
+
+  if (loading) {
+    return (
+      <CircularProgress sx={{ display: 'block', margin: 'auto' }} />
+    );
+  }
+
+  return (
+    <Box>
+      <ErrorPopup error={error} setError={setError} />
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+        <Typography variant="h4" component="h1">
+          My Hosted Listings
+        </Typography>
+        <Button
+          variant="contained"
+          startIcon={<AddIcon />}
+          component={Link}
+          to="/listings/new"
+        >
+          Create New Listing
+        </Button>
+      </Box>
+
+      {myListings.length === 0 ? (
+        <Typography>You have not created any listings yet.</Typography>
+      ) : (
+        <Grid container spacing={3}>
+          {myListings.map((listing) => (
+            <Grid item xs={12} sm={6} md={4} key={listing.id}>
+              <ListingCard 
+                listing={listing} 
+                token={token} 
+                onDelete={handleDelete} 
+              />
+            </Grid>
+          ))}
+        </Grid>
+      )}
+    </Box>
+  );
+}
+
+export default MyListings;
