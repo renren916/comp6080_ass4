@@ -247,3 +247,180 @@ function EditListing(props) {
             </Grid>
           </Grid>
 
+          {/* --- Details Section --- */}
+          <Grid item xs={12}>
+            <Typography variant="h6" component="h2" gutterBottom>
+              Details
+            </Typography>
+            <Grid container spacing={2} sx={{ mt: 0 }}>
+              <Grid item xs={12} sm={4}>
+                <TextField
+                  fullWidth
+                  label="Price (per night)"
+                  type="number"
+                  value={price}
+                  slotProps={{
+                    input: { min: 0 },
+                  }} 
+                  onChange={(e) => { 
+                    const val = e.target.value;
+                    if (val === '' || Number(val) >= 0) {
+                      setPrice(val);
+                    }
+                  }}
+                  onBlur={(e) => { if (e.target.value === '') setPrice(0); }} 
+                  required
+                />
+              </Grid>
+              <Grid item xs={12} sm={4}>
+                <TextField
+                  fullWidth
+                  label="Property Type"
+                  value={propertyType}
+                  onChange={(e) => setPropertyType(e.target.value)}
+                />
+              </Grid>
+              <Grid item xs={12} sm={4}>
+                <TextField
+                  fullWidth
+                  label="Bathrooms"
+                  type="number"
+                  value={bathrooms}
+                  slotProps={{
+                    input: { min: 0 },
+                  }} 
+                  onChange={(e) => { 
+                    const val = e.target.value;
+                    if (val === '' || (Number(val) >= 0 && !val.includes('.'))) {
+                      setBathrooms(val);
+                    }
+                  }}
+                  onBlur={(e) => { if (e.target.value === '') setBathrooms(0); }}
+                />
+              </Grid>
+            </Grid>
+          </Grid>
+
+          {/* --- Bedrooms Section --- */}
+          <Grid item xs={12}>
+            <Typography variant="h5" component="h2" gutterBottom>
+              Bedrooms
+            </Typography>
+            {bedroomSetup.map((room, index) => (
+              <BedroomInput
+                key={room.id}
+                room={room}
+                roomIndex={index}
+                onRemoveRoom={handleRemoveRoom}
+                onAddBed={handleAddBedToRoom}
+                onRemoveBed={handleRemoveBedFromRoom}
+              />
+            ))}
+            <Button
+              variant="text"
+              onClick={handleAddRoom}
+              sx={{ marginTop: 1 }}
+            >
+              Add another bedroom
+            </Button>
+          </Grid>
+          
+          {/* --- Media/Extras Section --- */}
+          <Grid item xs={12}>
+            <Typography variant="h6" component="h2" gutterBottom>
+              Extras & Media
+            </Typography>
+            <Grid container spacing={2} sx={{ mt: 0 }}>
+              <Grid item xs={12}>
+                <TextField
+                  fullWidth
+                  label="Amenities (comma-separated)"
+                  value={amenities}
+                  onChange={(e) => setAmenities(e.target.value)}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <TextField
+                  fullWidth
+                  label="YouTube Embed URL"
+                  value={youtubeUrl}
+                  onChange={(e) => setYoutubeUrl(e.target.value)}
+                />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <Button variant="outlined" component="label">
+                  Upload Thumbnail
+                  <input 
+                    type="file" 
+                    hidden 
+                    accept="image/png, image/jpeg, image/jpg"
+                    onChange={handleThumbnailUpload} 
+                  />
+                </Button>
+                {/* Show existing thumbnail */}
+                {thumbnail && <Typography variant="caption" sx={{ display: 'block', mt: 1 }}>Thumbnail uploaded.</Typography>}
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <Button variant="outlined" component="label" fullWidth>
+                  Add Property Images
+                  <input 
+                    type="file" 
+                    hidden 
+                    multiple // Allow multiple files
+                    accept="image/png, image/jpeg, image/jpg"
+                    onChange={handlePropertyImagesUpload} 
+                  />
+                </Button>
+              </Grid>
+              {/* --- NEW Property Images Preview Area --- */}
+              {propertyImages.length > 0 && (
+                <Grid item xs={12}>
+                  <Typography variant="subtitle2" gutterBottom>Property Image Preview:</Typography>
+                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, p: 1, border: '1px solid #ddd', borderRadius: 1 }}>
+                    {propertyImages.map((imgBase64, index) => (
+                      <Paper 
+                        key={index} 
+                        sx={{ width: 100, height: 100, position: 'relative', overflow: 'hidden' }}
+                      >
+                        <CardMedia
+                          component="img"
+                          image={imgBase64}
+                          alt={`Property Image ${index + 1}`}
+                          sx={{ width: 100, height: 100, objectFit: 'cover' }}
+                        />
+                        <IconButton
+                          size="small"
+                          onClick={() => handleRemovePropertyImage(index)}
+                          sx={{ 
+                            position: 'absolute', 
+                            top: 2, 
+                            right: 2, 
+                            background: 'rgba(255,255,255,0.7)',
+                            '&:hover': { background: 'rgba(255,255,255,0.9)' }
+                          }}
+                          aria-label={`Remove image ${index + 1}`}
+                        >
+                          <DeleteIcon fontSize="small" />
+                        </IconButton>
+                      </Paper>
+                    ))}
+                  </Box>
+                </Grid>
+              )}
+            </Grid>
+          </Grid>
+
+          {/* --- Submit Button --- */}
+          <Grid item xs={12} sx={{ mt: 2 }}>
+            <Button type="submit" variant="contained" size="large" fullWidth>
+              Save Changes
+            </Button>
+          </Grid>
+          
+        </Grid>
+      </Box>
+    </Paper>
+  );
+}
+
+export default EditListing;
