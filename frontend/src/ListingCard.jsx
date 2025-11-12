@@ -17,6 +17,16 @@ const getYouTubeID = (url) => {
   return match ? match[1] : null;
 }
 
+const getTotalBeds = (bedroomSetup) => {
+  if (!bedroomSetup || !Array.isArray(bedroomSetup)) {
+    return 0;
+  }
+  // Sum the length of the 'bedTypes' array for each room
+  return bedroomSetup.reduce((total, room) => {
+    return total + (room.bedTypes ? room.bedTypes.length : 0);
+  }, 0);
+};
+
 function ListingCard({ listing, token, onDelete }) {
   const { id, title, thumbnail, price, reviews, metadata } = listing;
 
@@ -24,10 +34,11 @@ function ListingCard({ listing, token, onDelete }) {
   
   // Metadata fields (with defaults)
   const propertyType = metadata?.propertyType || 'N/A';
-  const beds = metadata?.beds || 0;
   const bathrooms = metadata?.bathrooms || 0;
   const youtubeUrl = metadata?.youtubeUrl || '';
   
+  const totalBeds = getTotalBeds(metadata?.bedroomSetup);
+
   const youtubeID = getYouTubeID(youtubeUrl);
 
   return (
@@ -61,7 +72,7 @@ function ListingCard({ listing, token, onDelete }) {
         <Box sx={{ display: 'flex', alignItems: 'center', mb: 1, gap: 2 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
             <HotelIcon fontSize="small" />
-            <Typography variant="body2">{beds} beds</Typography>
+            <Typography variant="body2">{totalBeds} beds</Typography>
           </Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
             <BathtubIcon fontSize="small" />
