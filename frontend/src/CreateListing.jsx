@@ -156,3 +156,76 @@ function CreateListing(props) {
             />
           </Grid>
 
+          {/* Metadata Fields */}
+          <Grid item xs={4}>
+            <TextField
+              fullWidth
+              label="Bedrooms"
+              type="number"
+              value={bedrooms}
+              onChange={(e) => setBedrooms(e.target.value)}
+            />
+          </Grid>
+          <Grid item xs={4}>
+            <TextField
+              fullWidth
+              label="Total Beds"
+              type="number"
+              value={beds}
+              onChange={(e) => setBeds(e.target.value)}
+            />
+          </Grid>
+          <Grid item xs={4}>
+            <TextField
+              fullWidth
+              label="Bathrooms"
+              type="number"
+              value={bathrooms}
+              onChange={(e) => setBathrooms(e.target.value)}
+            />
+          </Grid>
+
+          <Grid item xs={12}>
+            <TextField
+              fullWidth
+              label="Amenities (comma-separated)"
+              value={amenities}
+              onChange={(e) => setAmenities(e.target.value)}
+            />
+          </Grid>
+
+          <Grid item xs={12}>
+            <TextField
+              fullWidth
+              label="YouTube Embed URL (e.g., https://www.youtube.com/embed/...)"
+              value={youtubeUrl}
+              onChange={(e) => setYoutubeUrl(e.target.value)}
+            />
+          </Grid>
+
+          {/* Thumbnail Upload */}
+          <Grid item xs={12}>
+            <Button variant="outlined" component="label">
+              Upload Thumbnail
+              <input 
+                type="file" 
+                hidden 
+                accept="image/png, image/jpeg, image/jpg"
+                onChange={handleThumbnailUpload} 
+              />
+            </Button>
+            {thumbnail && <Typography sx={{ display: 'inline', ml: 2 }}>Image uploaded.</Typography>}
+          </Grid>
+
+          <Grid item xs={12}>
+            <Button type="submit" variant="contained" size="large" fullWidth>
+              Create Listing
+            </Button>
+          </Grid>
+        </Grid>
+      </Box>
+    </Paper>
+  );
+}
+
+export default CreateListing;
