@@ -10,6 +10,7 @@ import Register from './Register.jsx';
 import Dashboard from './Dashboard.jsx';
 import MyListings from './MyListings.jsx';
 import CreateListing from './CreateListing.jsx';
+import EditListing from './EditListing.jsx';
 
 function App() {
 
@@ -72,6 +73,7 @@ function App() {
               <Route path='/dashboard' element={<Dashboard token={token} />} />
               <Route path='/mylistings' element={<MyListings token={token} userEmail={userEmail} />} />
               <Route path='/listings/new' element={<CreateListing token={token} />} />
+              <Route path='/listings/edit/:listingId' element={<EditListing token={token} />} />
             </>
           )}        
         </Routes>

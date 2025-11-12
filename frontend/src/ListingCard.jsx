@@ -93,13 +93,13 @@ function ListingCard({ listing, token, onDelete }) {
       </CardContent>
       
       <CardActions>
-        {/* <Button 
+        <Button 
           size="small" 
           component="a" // Using 'a' tag as placeholder, replace with Link later
           href={`/listings/edit/${id}`}
         >
           Edit
-        </Button> */}
+        </Button>
         <Button 
           size="small" 
           color="error"
