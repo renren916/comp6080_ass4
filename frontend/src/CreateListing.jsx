@@ -52,7 +52,7 @@ function CreateListing(props) {
       try {
         const base64String = await fileToDataUrl(file);
         setThumbnail(base64String);
-      } catch (err) {
+      } catch (_err) {
         setError('Failed to upload image.');
       }
     }

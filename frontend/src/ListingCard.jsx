@@ -28,7 +28,7 @@ const getTotalBeds = (bedroomSetup) => {
   }, 0);
 };
 
-function ListingCard({ listing, token, onDelete, onPublish }) {
+function ListingCard({ listing, onDelete, onPublish }) {
   const { id, title, thumbnail, price, reviews, metadata, published } = listing;
 
   const avgRating = getAverageRating(reviews);

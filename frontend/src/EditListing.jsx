@@ -88,7 +88,7 @@ function EditListing(props) {
       try {
         const base64String = await fileToDataUrl(file);
         setThumbnail(base64String);
-      } catch (err) {
+      } catch (_err) {
         setError('Failed to upload image.');
       }
     }
@@ -106,7 +106,7 @@ function EditListing(props) {
       const newImagesPromises = files.map(file => fileToDataUrl(file));
       const newBase64Strings = await Promise.all(newImagesPromises);
       setPropertyImages([...propertyImages, ...newBase64Strings]);
-    } catch (err) {
+    } catch (_err) {
       setError('Failed to upload one or more property images.');
     }
   };
