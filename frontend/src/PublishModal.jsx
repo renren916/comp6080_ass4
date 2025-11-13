@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { Box, Button, Modal, Typography, Paper, List, ListItem, ListItemText, IconButton, Divider } from '@mui/material';
-import { DateRangePicker } from '@mui/x-date-pickers/DateRangePicker';
+ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
 import axios from 'axios';
 import dayjs from 'dayjs';
+import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
 import ErrorPopup from './ErrorPopup.jsx';
+
+dayjs.extend(isSameOrBefore);
 
 // Style for the modal
 const modalStyle = {
@@ -29,22 +32,63 @@ function PublishModal(props) {
   // An array of { start: date, end: date } objects
   const [availability, setAvailability] = useState([]);
   
-  // The currently selected range in the calendar [Date, Date]
-  const [selectedRange, setSelectedRange] = useState([null, null]);
+  const [startDate, setStartDate] = useState(null);
+  const [endDate, setEndDate] = useState(null);
   const [error, setError] = useState('');
 
   const handleAddRange = () => {
-    const [start, end] = selectedRange;
-    if (start && end) {
-      // Add the new range, formatted as per spec
-      setAvailability([
-        ...availability,
-        { start: dayjs(start).format('YYYY-MM-DD'), end: dayjs(end).format('YYYY-MM-DD') }
-      ]);
-      setSelectedRange([null, null]); // Clear selection
-    } else {
+    if (!startDate || !endDate) {
       setError('Please select a complete start and end date range.');
+      return;
     }
+
+    const newStart = dayjs(startDate);
+    const newEnd = dayjs(endDate);
+
+    if (newEnd.isBefore(newStart) || newEnd.isSame(newStart)) {
+      setError('End date must be after start date.');
+      return;
+    }
+    
+    // Add the new range to the list
+    const allRanges = [
+      ...availability,
+      { start: newStart.format('YYYY-MM-DD'), end: newEnd.format('YYYY-MM-DD') }
+    ];
+
+    // Sort all ranges by start date
+    allRanges.sort((a, b) => dayjs(a.start).isAfter(dayjs(b.start)) ? 1 : -1);
+
+    // Iterate and merge
+    const mergedRanges = [];
+    if (allRanges.length === 0) return; 
+
+    let currentMerge = { ...allRanges[0] };
+
+    for (let i = 1; i < allRanges.length; i++) {
+      const nextRange = allRanges[i];
+      
+      const currentEnd = dayjs(currentMerge.end);
+      const nextStart = dayjs(nextRange.start);
+      const nextEnd = dayjs(nextRange.end);
+
+      if (nextStart.isSameOrBefore(currentEnd)) {
+        // They merge. Extend the currentMerge's end date if nextRange ends later.
+        if (nextEnd.isAfter(currentEnd)) {
+          currentMerge.end = nextEnd.format('YYYY-MM-DD');
+        }
+      } else {
+        // No overlap. Push the completed merge and start a new one.
+        mergedRanges.push(currentMerge);
+        currentMerge = { ...nextRange };
+      }
+    }
+    mergedRanges.push(currentMerge);
+    
+    setAvailability(mergedRanges);
+    setStartDate(null);
+    setEndDate(null);
+    setError('');
   };
 
   const handleRemoveRange = (indexToRemove) => {
@@ -82,27 +126,36 @@ function PublishModal(props) {
         <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: 2, overflowY: 'auto' }}>
           
           {/* Left Side: Calendar and Ranges List */}
-          <Box sx={{ flex: 2 }}>
+          <Box sx={{ flex: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
             <Typography variant="h6">Select Date Ranges</Typography>
-            <DateRangePicker
-              calendars={2}
+            
+            <DatePicker
+              label="Start Date"
+              value={startDate}
+              onChange={(newValue) => setStartDate(newValue)}
               disablePast
-              value={selectedRange}
-              onChange={(newRange) => setSelectedRange(newRange)}
-              sx={{ mt: 1 }}
-              slots={{
-                textField: () => null,
-              }}
+              slotProps={{ textField: { fullWidth: true } }}
             />
-            <Button
-              variant="outlined"
-              startIcon={<AddIcon />}
-              onClick={handleAddRange}
-              sx={{ mt: 1 }}
-              disabled={!selectedRange[0] || !selectedRange[1]}
-            >
-              Add Date Range
-            </Button>
+            <DatePicker
+              label="End Date"
+              value={endDate}
+              onChange={(newValue) => setEndDate(newValue)}
+              disablePast
+              minDate={startDate} // Ensures end date is after start date
+              slotProps={{ textField: { fullWidth: true } }}
+            />
+            
+            <Box>
+              <Button
+                variant="outlined"
+                startIcon={<AddIcon />}
+                onClick={handleAddRange}
+                sx={{ mt: 1 }}
+                disabled={!startDate || !endDate}
+              >
+                Add Date Range
+              </Button>
+            </Box>
           </Box>
           
           {/* Right Side: Added Ranges List */}
@@ -133,3 +186,23 @@ function PublishModal(props) {
             )}
           </Box>
         </Box>
+        
+        <Divider sx={{ my: 2 }} />
+        
+        {/* Modal Actions */}
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1, pt: 1 }}>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button 
+            variant="contained" 
+            onClick={handlePublish}
+            disabled={availability.length === 0}
+          >
+            Publish Listing
+          </Button>
+        </Box>
+      </Paper>
+    </Modal>
+  );
+}
+
+export default PublishModal;
