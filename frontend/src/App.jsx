@@ -6,7 +6,7 @@ import { AppBar, Toolbar, Typography, Button, Container } from '@mui/material';
 
 import Login from './Login.jsx';
 import Register from './Register.jsx';
-import Dashboard from './Dashboard.jsx';
+import LandingScreen from './LandingScreen.jsx';
 import MyListings from './MyListings.jsx';
 import CreateListing from './CreateListing.jsx';
 import EditListing from './EditListing.jsx';
@@ -48,13 +48,13 @@ function App() {
           </Typography>
           {token ? (
             <>
-              <Button color="inherit" component={Link} to="/dashboard">Dashboard</Button>
+              <Button color="inherit" component={Link} to="/">Home</Button>
               <Button color="inherit" component={Link} to="/mylistings">My Listings</Button>
-              <Button color="inherit" component={Link} to="/all-listings">All Listings</Button>
               <Button color="inherit" onClick={logout}>Logout</Button>
             </>
           ) : (
             <>
+              <Button color="inherit" component={Link} to="/">Home</Button>
               <Button color="inherit" component={Link} to="/login">Login</Button>
               <Button color="inherit" component={Link} to="/register">Register</Button>
             </>
@@ -66,10 +66,9 @@ function App() {
         <Routes>
           {token !== 'CHECKING' && (
             <>
-              <Route path="/" element={<Login setToken={handleSetToken} />} />
+              <Route path="/" element={<LandingScreen token={token} userEmail={userEmail} />} />
               <Route path="/login" element={<Login setToken={handleSetToken} />} />
               <Route path="/register" element={<Register setToken={handleSetToken} />} />
-              <Route path='/dashboard' element={<Dashboard token={token} />} />
               <Route path='/mylistings' element={<MyListings token={token} userEmail={userEmail} />} />
               <Route path='/listings/new' element={<CreateListing token={token} />} />
               <Route path='/listings/edit/:listingId' element={<EditListing token={token} />} />

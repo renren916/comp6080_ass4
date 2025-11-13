@@ -21,7 +21,7 @@ function Login(props) {
       const response = await axios.post('http://localhost:5005/user/auth/login', loginData);
       localStorage.setItem('token', response.data.token);
       localStorage.setItem('email', email);
-      navigate('/dashboard');
+      navigate('/');
       props.setToken(response.data.token, email);
     } catch (error) {
       setError(error.response?.data?.error || 'An unknown error occurred.');

@@ -42,7 +42,7 @@ function CreateListing(props) {
   // Redirect if not logged in
   useEffect(() => {
     if (!token) {
-      navigate('/login');
+      navigate('/');
     }
   }, [token, navigate]);
 

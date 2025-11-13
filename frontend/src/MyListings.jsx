@@ -45,7 +45,7 @@ function MyListings(props) {
 
   useEffect(() => {
     if (!token) {
-      navigate('/login');
+      navigate('/');
       return;
     }
     if (userEmail) {

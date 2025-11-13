@@ -24,7 +24,7 @@ function Register(props) {
       localStorage.setItem('token', response.data.token);
       localStorage.setItem('email', email);
       props.setToken(response.data.token, email); // Set token in App state
-      navigate('/dashboard'); // Redirect to dashboard
+      navigate('/');
     } catch (error) {
       setError(error.response?.data?.error || 'An unknown error occurred.');
     }
