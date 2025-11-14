@@ -226,7 +226,128 @@ function LandingScreen(props) {
         Welcome to AirBrB
       </Typography>
       
+      {/* Search and Filter Section */}
+      <Paper sx={{ p: 3, mb: 3 }}>
+        <Typography variant="h6" gutterBottom>
+          Search & Filter Listings
+        </Typography>
+        
+        <Grid container spacing={2}>
+          {/* Text Search */}
+          <Grid item xs={12} md={6}>
+            <TextField
+              fullWidth
+              label="Search by title or city"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              placeholder="e.g., Sydney or Beachfront Villa"
+            />
+          </Grid>
 
+          {/* Bedrooms */}
+          <Grid item xs={6} md={3}>
+            <TextField
+              fullWidth
+              label="Min Bedrooms"
+              type="number"
+              value={minBedrooms}
+              onChange={(e) => setMinBedrooms(e.target.value)}
+              inputProps={{ min: 0 }}
+            />
+          </Grid>
+          <Grid item xs={6} md={3}>
+            <TextField
+              fullWidth
+              label="Max Bedrooms"
+              type="number"
+              value={maxBedrooms}
+              onChange={(e) => setMaxBedrooms(e.target.value)}
+              inputProps={{ min: 0 }}
+            />
+          </Grid>
+
+          {/* Date Range */}
+          <Grid item xs={6} md={3}>
+            <TextField
+              fullWidth
+              label="Start Date"
+              type="date"
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+              InputLabelProps={{ shrink: true }}
+            />
+          </Grid>
+          <Grid item xs={6} md={3}>
+            <TextField
+              fullWidth
+              label="End Date"
+              type="date"
+              value={endDate}
+              onChange={(e) => setEndDate(e.target.value)}
+              InputLabelProps={{ shrink: true }}
+            />
+          </Grid>
+
+          {/* Price Range */}
+          <Grid item xs={6} md={3}>
+            <TextField
+              fullWidth
+              label="Min Price ($)"
+              type="number"
+              value={minPrice}
+              onChange={(e) => setMinPrice(e.target.value)}
+              inputProps={{ min: 0 }}
+            />
+          </Grid>
+          <Grid item xs={6} md={3}>
+            <TextField
+              fullWidth
+              label="Max Price ($)"
+              type="number"
+              value={maxPrice}
+              onChange={(e) => setMaxPrice(e.target.value)}
+              inputProps={{ min: 0 }}
+            />
+          </Grid>
+
+          {/* Sort by Rating */}
+          <Grid item xs={12} md={3}>
+            <FormControl fullWidth>
+              <InputLabel>Sort by Rating</InputLabel>
+              <Select
+                value={sortOrder}
+                label="Sort by Rating"
+                onChange={(e) => setSortOrder(e.target.value)}
+              >
+                <MenuItem value="">None</MenuItem>
+                <MenuItem value="desc">Highest to Lowest</MenuItem>
+                <MenuItem value="asc">Lowest to Highest</MenuItem>
+              </Select>
+            </FormControl>
+          </Grid>
+
+          {/* Action Buttons */}
+          <Grid item xs={12}>
+            <Box sx={{ display: 'flex', gap: 2 }}>
+              <Button 
+                variant="contained" 
+                onClick={handleSearch}
+                sx={{ flexGrow: 1 }}
+              >
+                Search
+              </Button>
+              <Button 
+                variant="outlined" 
+                onClick={handleReset}
+              >
+                Reset Filters
+              </Button>
+            </Box>
+          </Grid>
+        </Grid>
+      </Paper>
+
+      {/* Results Section */}
       {listings.length === 0 ? (
         <Typography>No listings match your search criteria.</Typography>
       ) : (
