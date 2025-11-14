@@ -1,17 +1,70 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { Box, Typography, Grid, CircularProgress } from '@mui/material';
+import { 
+  Box, 
+  Typography, 
+  Grid, 
+  CircularProgress,
+  TextField,
+  Button,
+  Paper,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem
+} from '@mui/material';
 import ErrorPopup from './ErrorPopup.jsx';
 import PublishedListingCard from './PublishedListingCard.jsx';
 
 function LandingScreen(props) {
   const { token, userEmail } = props;
   const [listings, setListings] = useState([]);
+  const [allListings, setAllListings] = useState([]); // Store all listings for filtering
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  // Search and filter states
+  const [searchText, setSearchText] = useState('');
+  const [minBedrooms, setMinBedrooms] = useState('');
+  const [maxBedrooms, setMaxBedrooms] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [minPrice, setMinPrice] = useState('');
+  const [maxPrice, setMaxPrice] = useState('');
+  const [sortOrder, setSortOrder] = useState(''); // 'asc' or 'desc' for rating
+
   const sortAlphabetical = (a, b) => a.title.localeCompare(b.title);
+
+  // Calculate average rating for a listing
+  const getAverageRating = (reviews) => {
+    if (!reviews || reviews.length === 0) return 0;
+    const sum = reviews.reduce((acc, review) => acc + (review.rating || 0), 0);
+    return sum / reviews.length;
+  };
+
+  // Get total number of beds from bedroom setup
+  const getTotalBeds = (bedroomSetup) => {
+    if (!bedroomSetup || !Array.isArray(bedroomSetup)) return 0;
+    return bedroomSetup.reduce((total, room) => {
+      return total + (room.bedTypes ? room.bedTypes.length : 0);
+    }, 0);
+  };
+
+  // Check if listing is available for the selected date range
+  const isAvailableForDateRange = (availability, start, end) => {
+    if (!availability || availability.length === 0) return false;
+    if (!start || !end) return true; // No date filter applied
+    
+    const startDate = new Date(start);
+    const endDate = new Date(end);
+    
+    // Check if any availability range covers the requested dates
+    return availability.some(range => {
+      const availStart = new Date(range.start);
+      const availEnd = new Date(range.end);
+      return availStart <= startDate && availEnd >= endDate;
+    });
+  };
 
   const fetchAndSortListings = useCallback(async () => {
     setLoading(true);
@@ -74,7 +127,9 @@ function LandingScreen(props) {
       otherListings.sort(sortAlphabetical);
       
       // Combine and set final state
-      setListings([...bookedListings, ...otherListings]);
+      const allFetchedListings = [...bookedListings, ...otherListings];
+      setAllListings(allFetchedListings); // Store all listings
+      setListings(allFetchedListings); // Display all initially
 
     } catch (err) {
       setError(err.response?.data?.error || 'Failed to fetch listings.');
@@ -82,6 +137,77 @@ function LandingScreen(props) {
       setLoading(false);
     }
   }, [token, userEmail]); // Re-run if token/user changes
+
+  // Apply filters to listings
+  const applyFilters = useCallback(() => {
+    let filtered = [...allListings];
+
+    // Text search (title or city)
+    if (searchText.trim()) {
+      const search = searchText.toLowerCase();
+      filtered = filtered.filter(listing => {
+        const title = (listing.title || '').toLowerCase();
+        const city = (listing.address?.city || '').toLowerCase();
+        return title.includes(search) || city.includes(search);
+      });
+    }
+
+    // Bedroom filter
+    if (minBedrooms !== '' || maxBedrooms !== '') {
+      filtered = filtered.filter(listing => {
+        const totalBeds = getTotalBeds(listing.metadata?.bedroomSetup);
+        const min = minBedrooms === '' ? 0 : Number(minBedrooms);
+        const max = maxBedrooms === '' ? Infinity : Number(maxBedrooms);
+        return totalBeds >= min && totalBeds <= max;
+      });
+    }
+
+    // Date range filter
+    if (startDate && endDate) {
+      filtered = filtered.filter(listing => {
+        return isAvailableForDateRange(listing.availability, startDate, endDate);
+      });
+    }
+
+    // Price filter
+    if (minPrice !== '' || maxPrice !== '') {
+      filtered = filtered.filter(listing => {
+        const price = Number(listing.price) || 0;
+        const min = minPrice === '' ? 0 : Number(minPrice);
+        const max = maxPrice === '' ? Infinity : Number(maxPrice);
+        return price >= min && price <= max;
+      });
+    }
+
+    // Sort by rating if specified
+    if (sortOrder === 'asc' || sortOrder === 'desc') {
+      filtered.sort((a, b) => {
+        const ratingA = getAverageRating(a.reviews);
+        const ratingB = getAverageRating(b.reviews);
+        return sortOrder === 'asc' ? ratingA - ratingB : ratingB - ratingA;
+      });
+    }
+
+    setListings(filtered);
+  }, [allListings, searchText, minBedrooms, maxBedrooms, startDate, endDate, minPrice, maxPrice, sortOrder, getTotalBeds, isAvailableForDateRange, getAverageRating]);
+
+  // Handle search button click
+  const handleSearch = () => {
+    applyFilters();
+  };
+
+  // Reset all filters
+  const handleReset = () => {
+    setSearchText('');
+    setMinBedrooms('');
+    setMaxBedrooms('');
+    setStartDate('');
+    setEndDate('');
+    setMinPrice('');
+    setMaxPrice('');
+    setSortOrder('');
+    setListings(allListings); // Show all listings
+  };
 
   useEffect(() => {
     fetchAndSortListings();
@@ -100,8 +226,9 @@ function LandingScreen(props) {
         Welcome to AirBrB
       </Typography>
       
+
       {listings.length === 0 ? (
-        <Typography>No listings are currently available.</Typography>
+        <Typography>No listings match your search criteria.</Typography>
       ) : (
         <Grid container spacing={3}>
           {listings.map((listing) => (
