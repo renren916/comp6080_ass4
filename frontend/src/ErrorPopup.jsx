@@ -8,9 +8,10 @@ function ErrorPopup({ error, setError }) {
     if (reason === 'clickaway') {
       return;
     }
-    setError(''); // Clear the error
+    setError(''); // Clear the errorzheshi
   };
 
+  
   return (
     <Snackbar 
       open={open} 
