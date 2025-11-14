@@ -311,13 +311,15 @@ function LandingScreen(props) {
           </Grid>
 
           {/* Sort by Rating */}
-          <Grid item xs={12} md={3}>
+          <Grid item xs={12} sm={6} md={3}>
             <FormControl fullWidth>
-              <InputLabel>Sort by Rating</InputLabel>
+              <InputLabel id="sort-rating-label">Sort by Rating</InputLabel>
               <Select
+                labelId="sort-rating-label"
                 value={sortOrder}
                 label="Sort by Rating"
                 onChange={(e) => setSortOrder(e.target.value)}
+                sx={{ minWidth: 150 }}
               >
                 <MenuItem value="">None</MenuItem>
                 <MenuItem value="desc">Highest to Lowest</MenuItem>
