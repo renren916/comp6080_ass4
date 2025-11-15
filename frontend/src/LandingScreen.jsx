@@ -42,12 +42,10 @@ function LandingScreen(props) {
     return sum / reviews.length;
   };
 
-  // Get total number of beds from bedroom setup
-  const getTotalBeds = (bedroomSetup) => {
+  // Get total number of bedrooms from bedroom setup
+  const getTotalBedrooms = (bedroomSetup) => {
     if (!bedroomSetup || !Array.isArray(bedroomSetup)) return 0;
-    return bedroomSetup.reduce((total, room) => {
-      return total + (room.bedTypes ? room.bedTypes.length : 0);
-    }, 0);
+    return bedroomSetup.length;
   };
 
   // Check if listing is available for the selected date range
@@ -155,10 +153,10 @@ function LandingScreen(props) {
     // Bedroom filter
     if (minBedrooms !== '' || maxBedrooms !== '') {
       filtered = filtered.filter(listing => {
-        const totalBeds = getTotalBeds(listing.metadata?.bedroomSetup);
+        const totalBedrooms = getTotalBedrooms(listing.metadata?.bedroomSetup);
         const min = minBedrooms === '' ? 0 : Number(minBedrooms);
         const max = maxBedrooms === '' ? Infinity : Number(maxBedrooms);
-        return totalBeds >= min && totalBeds <= max;
+        return totalBedrooms >= min && totalBedrooms <= max;
       });
     }
 
@@ -189,7 +187,7 @@ function LandingScreen(props) {
     }
 
     setListings(filtered);
-  }, [allListings, searchText, minBedrooms, maxBedrooms, startDate, endDate, minPrice, maxPrice, sortOrder, getTotalBeds, isAvailableForDateRange, getAverageRating]);
+  }, [allListings, searchText, minBedrooms, maxBedrooms, startDate, endDate, minPrice, maxPrice, sortOrder, getTotalBedrooms, isAvailableForDateRange, getAverageRating]);
 
   // Handle search button click
   const handleSearch = () => {
