@@ -24,6 +24,7 @@ import PendingIcon from '@mui/icons-material/Pending';
 import CancelIcon from '@mui/icons-material/Cancel';
 import ErrorPopup from './ErrorPopup.jsx';
 import BookingForm from './BookingForm.jsx';
+import ReviewForm from './ReviewForm.jsx';
 
 function ListingDetail({ token, userEmail }) {
   const { listingId } = useParams();
@@ -36,6 +37,19 @@ function ListingDetail({ token, userEmail }) {
   const [error, setError] = useState('');
 
   const searchDateRange = location.state?.dateRange;
+
+  const fetchListingDetail = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const response = await axios.get(`http://localhost:5005/listings/${listingId}`);
+      setListing(response.data.listing);
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to fetch listing details.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const fetchUserBookings = async () => {
     if (!token || !userEmail) return;
@@ -53,19 +67,6 @@ function ListingDetail({ token, userEmail }) {
   };
 
   useEffect(() => {
-    const fetchListingDetail = async () => {
-      setLoading(true);
-      setError('');
-      try {
-        const response = await axios.get(`http://localhost:5005/listings/${listingId}`);
-        setListing(response.data.listing);
-      } catch (err) {
-        setError(err.response?.data?.error || 'Failed to fetch listing details.');
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchListingDetail();
     fetchUserBookings();
   }, [listingId, token, userEmail]);
@@ -383,6 +384,20 @@ function ListingDetail({ token, userEmail }) {
               token={token}
               availability={listing.availability}
               onBookingSuccess={fetchUserBookings}
+            />
+          </Box>
+        )}
+
+        <Divider sx={{ my: 3 }} />
+
+        {/* Review Form - Only for logged in users with accepted bookings */}
+        {token && userBookings.length > 0 && (
+          <Box sx={{ mb: 3 }}>
+            <ReviewForm
+              listingId={listingId}
+              token={token}
+              userBookings={userBookings}
+              onReviewSubmitted={fetchListingDetail}
             />
           </Box>
         )}
