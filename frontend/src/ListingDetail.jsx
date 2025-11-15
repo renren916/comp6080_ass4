@@ -9,6 +9,11 @@ import {
   Chip,
   Divider,
   Button,
+  Grid,
+  Card,
+  CardMedia,
+  Rating,
+  Avatar,
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
@@ -91,6 +96,32 @@ function ListingDetail() {
   const totalBeds = getTotalBeds(listing.metadata?.bedroomSetup);
   const totalBedrooms = getTotalBedrooms(listing.metadata?.bedroomSetup);
 
+  // Collect all images (thumbnail + property images)
+  const allImages = [];
+  if (listing.thumbnail) {
+    allImages.push(listing.thumbnail);
+  }
+  if (listing.metadata?.propertyImages && Array.isArray(listing.metadata.propertyImages)) {
+    allImages.push(...listing.metadata.propertyImages);
+  }
+
+  // Parse amenities
+  const amenitiesList = listing.metadata?.amenities
+    ? (typeof listing.metadata.amenities === 'string'
+      ? listing.metadata.amenities.split(',').map(a => a.trim())
+      : listing.metadata.amenities)
+    : [];
+
+  // Extract YouTube video ID if available
+  const getYouTubeID = (url) => {
+    if (!url) return null;
+    const regExp = /^https?:\/\/(?:www\.)?youtube\.com\/embed\/([\w-]{11})/;
+    const match = url.match(regExp);
+    return match ? match[1] : null;
+  };
+
+  const youtubeID = getYouTubeID(listing.metadata?.youtubeUrl);
+
   return (
     <Box>
       <ErrorPopup error={error} setError={setError} />
@@ -126,13 +157,54 @@ function ListingDetail() {
 
         {/* Rating and Reviews */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
+          <Rating value={parseFloat(avgRating)} precision={0.1} readOnly />
           <Typography variant="h6">
-            ⭐ {avgRating}
+            {avgRating}
           </Typography>
           <Typography variant="body2" color="text.secondary">
             ({listing.reviews?.length || 0} {listing.reviews?.length === 1 ? 'review' : 'reviews'})
           </Typography>
         </Box>
+
+        <Divider sx={{ my: 3 }} />
+
+        {/* Images Gallery */}
+        {(allImages.length > 0 || youtubeID) && (
+          <Box sx={{ mb: 3 }}>
+            <Typography variant="h6" gutterBottom>
+              Property Images
+            </Typography>
+            <Grid container spacing={2}>
+              {/* YouTube Video */}
+              {youtubeID && (
+                <Grid item xs={12} md={6}>
+                  <Card>
+                    <CardMedia
+                      component="iframe"
+                      src={`https://www.youtube.com/embed/${youtubeID}`}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      sx={{ height: 300, border: 0 }}
+                    />
+                  </Card>
+                </Grid>
+              )}
+              {/* All Images */}
+              {allImages.map((image, index) => (
+                <Grid item xs={12} sm={6} md={4} key={index}>
+                  <Card>
+                    <CardMedia
+                      component="img"
+                      image={image}
+                      alt={`Property image ${index + 1}`}
+                      sx={{ height: 200, objectFit: 'cover' }}
+                    />
+                  </Card>
+                </Grid>
+              ))}
+            </Grid>
+          </Box>
+        )}
 
         <Divider sx={{ my: 3 }} />
 
@@ -169,6 +241,57 @@ function ListingDetail() {
               {listing.metadata?.bathrooms || 0}
             </Typography>
           </Box>
+        </Box>
+
+        {/* Amenities */}
+        {amenitiesList.length > 0 && (
+          <Box sx={{ mb: 3 }}>
+            <Typography variant="h6" gutterBottom>
+              Amenities
+            </Typography>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+              {amenitiesList.map((amenity, index) => (
+                <Chip key={index} label={amenity} variant="outlined" />
+              ))}
+            </Box>
+          </Box>
+        )}
+
+        <Divider sx={{ my: 3 }} />
+
+        {/* Reviews Section */}
+        <Box>
+          <Typography variant="h6" gutterBottom>
+            Reviews
+          </Typography>
+          {listing.reviews && listing.reviews.length > 0 ? (
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              {listing.reviews.map((review, index) => (
+                <Paper key={index} sx={{ p: 2, bgcolor: 'background.default' }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                    <Avatar sx={{ mr: 2, bgcolor: 'primary.main' }}>
+                      {review.reviewer?.charAt(0)?.toUpperCase() || 'U'}
+                    </Avatar>
+                    <Box>
+                      <Typography variant="subtitle2">
+                        {review.reviewer || 'Anonymous'}
+                      </Typography>
+                      <Rating value={review.rating || 0} readOnly size="small" />
+                    </Box>
+                  </Box>
+                  {review.comment && (
+                    <Typography variant="body2" color="text.secondary">
+                      {review.comment}
+                    </Typography>
+                  )}
+                </Paper>
+              ))}
+            </Box>
+          ) : (
+            <Typography variant="body2" color="text.secondary">
+              No reviews yet
+            </Typography>
+          )}
         </Box>
       </Paper>
     </Box>
