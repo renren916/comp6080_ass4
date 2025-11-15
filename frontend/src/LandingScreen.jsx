@@ -20,6 +20,7 @@ function LandingScreen(props) {
   const { token, userEmail } = props;
   const [listings, setListings] = useState([]);
   const [allListings, setAllListings] = useState([]); // Store all listings for filtering
+  const [userBookings, setUserBookings] = useState([]); // Store user's bookings
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -90,6 +91,7 @@ function LandingScreen(props) {
       const publishedListings = fullListings.filter(l => l.published === true);
 
       // If logged in, fetch user's bookings to sort them first
+      let userBookingsData = [];
       let userBookedListingIds = new Set();
       if (token && userEmail) {
         try {
@@ -97,11 +99,21 @@ function LandingScreen(props) {
             headers: { 'Authorization': `Bearer ${token}` }
           });
           
-          bookingsResponse.data.bookings.forEach(booking => {
-            if (booking.owner === userEmail && (booking.status === 'accepted' || booking.status === 'pending')) {
+          userBookingsData = bookingsResponse.data.bookings.filter(
+            booking => booking.owner === userEmail
+          );
+          
+          console.log('User bookings:', userBookingsData);
+          
+          userBookingsData.forEach(booking => {
+            if (booking.status === 'accepted' || booking.status === 'pending') {
               userBookedListingIds.add(booking.listingId);
             }
           });
+          
+          console.log('Booked listing IDs:', Array.from(userBookedListingIds));
+          
+          setUserBookings(userBookingsData);
         } catch (bookingError) {
           console.error("Could not fetch user bookings", bookingError);
           // Non-fatal, just means sorting might be off
@@ -113,12 +125,18 @@ function LandingScreen(props) {
       const otherListings = [];
 
       publishedListings.forEach(listing => {
-        if (userBookedListingIds.has(listing.id)) {
+        // Convert both to string for comparison
+        const listingIdStr = String(listing.id);
+        if (userBookedListingIds.has(listingIdStr)) {
           bookedListings.push(listing);
         } else {
           otherListings.push(listing);
         }
       });
+      
+      console.log('Published listing IDs:', publishedListings.map(l => String(l.id)));
+      console.log('Booked listings count:', bookedListings.length);
+      console.log('Other listings count:', otherListings.length);
       
       // Sort both groups alphabetically
       bookedListings.sort(sortAlphabetical);
@@ -184,10 +202,25 @@ function LandingScreen(props) {
         const ratingB = getAverageRating(b.reviews);
         return sortOrder === 'asc' ? ratingA - ratingB : ratingB - ratingA;
       });
+    } else if (token && userEmail) {
+      // Maintain booked vs non-booked order if not sorting by rating
+      const bookedListingIds = new Set(
+        userBookings
+          .filter(b => b.status === 'accepted' || b.status === 'pending')
+          .map(b => String(b.listingId))
+      );
+      
+      const bookedFiltered = filtered.filter(l => bookedListingIds.has(String(l.id)));
+      const otherFiltered = filtered.filter(l => !bookedListingIds.has(String(l.id)));
+      
+      bookedFiltered.sort(sortAlphabetical);
+      otherFiltered.sort(sortAlphabetical);
+      
+      filtered = [...bookedFiltered, ...otherFiltered];
     }
 
     setListings(filtered);
-  }, [allListings, searchText, minBedrooms, maxBedrooms, startDate, endDate, minPrice, maxPrice, sortOrder, getTotalBedrooms, isAvailableForDateRange, getAverageRating]);
+  }, [allListings, searchText, minBedrooms, maxBedrooms, startDate, endDate, minPrice, maxPrice, sortOrder, token, userEmail, userBookings, sortAlphabetical, getTotalBedrooms, isAvailableForDateRange, getAverageRating]);
 
   // Handle search button click
   const handleSearch = () => {
@@ -218,7 +251,7 @@ function LandingScreen(props) {
   }
 
   return (
-    <Box>
+    <Box key={userBookings.length}>
       <ErrorPopup error={error} setError={setError} />
       <Typography variant="h4" component="h1" gutterBottom>
         Welcome to AirBrB
@@ -357,6 +390,7 @@ function LandingScreen(props) {
               <PublishedListingCard 
                 listing={listing} 
                 dateRange={startDate && endDate ? { start: startDate, end: endDate } : null}
+                userBookings={userBookings.filter(b => String(b.listingId) === String(listing.id))}
               />
             </Grid>
           ))}

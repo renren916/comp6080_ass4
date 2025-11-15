@@ -9,7 +9,7 @@ import {
 } from '@mui/material';
 import axios from 'axios';
 
-function BookingForm({ listingId, listingPrice, token, availability }) {
+function BookingForm({ listingId, listingPrice, token, availability, onBookingSuccess }) {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [error, setError] = useState('');
@@ -80,6 +80,14 @@ function BookingForm({ listingId, listingPrice, token, availability }) {
       setSuccess(`Booking request submitted successfully! Total: $${totalPrice} for ${nights} night${nights > 1 ? 's' : ''}`);
       setStartDate('');
       setEndDate('');
+      
+      // Notify parent component to refresh bookings
+      if (onBookingSuccess) {
+        // Use setTimeout to allow success message to show before refresh
+        setTimeout(() => {
+          onBookingSuccess();
+        }, 100);
+      }
     } catch (err) {
       setError(err.response?.data?.error || 'Failed to create booking');
     }
