@@ -23,6 +23,7 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import PendingIcon from '@mui/icons-material/Pending';
 import CancelIcon from '@mui/icons-material/Cancel';
 import ErrorPopup from './ErrorPopup.jsx';
+import BookingForm from './BookingForm.jsx';
 
 function ListingDetail({ token, userEmail }) {
   const { listingId } = useParams();
@@ -365,6 +366,23 @@ function ListingDetail({ token, userEmail }) {
                 <Chip key={index} label={amenity} variant="outlined" />
               ))}
             </Box>
+          </Box>
+        )}
+
+        <Divider sx={{ my: 3 }} />
+
+        {/* Booking Section - Only for logged in users */}
+        {token && (
+          <Box sx={{ mb: 3 }}>
+            <Typography variant="h6" gutterBottom>
+              Make a Booking
+            </Typography>
+            <BookingForm 
+              listingId={listingId}
+              listingPrice={listing.price}
+              token={token}
+              availability={listing.availability}
+            />
           </Box>
         )}
 
