@@ -37,6 +37,21 @@ function ListingDetail({ token, userEmail }) {
 
   const searchDateRange = location.state?.dateRange;
 
+  const fetchUserBookings = async () => {
+    if (!token || !userEmail) return;
+    try {
+      const response = await axios.get('http://localhost:5005/bookings', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const bookingsForThisListing = response.data.bookings.filter(
+        booking => booking.listingId === listingId && booking.owner === userEmail
+      );
+      setUserBookings(bookingsForThisListing);
+    } catch (err) {
+      console.error('Failed to fetch bookings:', err);
+    }
+  };
+
   useEffect(() => {
     const fetchListingDetail = async () => {
       setLoading(true);
@@ -48,21 +63,6 @@ function ListingDetail({ token, userEmail }) {
         setError(err.response?.data?.error || 'Failed to fetch listing details.');
       } finally {
         setLoading(false);
-      }
-    };
-
-    const fetchUserBookings = async () => {
-      if (!token || !userEmail) return;
-      try {
-        const response = await axios.get('http://localhost:5005/bookings', {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const bookingsForThisListing = response.data.bookings.filter(
-          booking => booking.listingId === listingId && booking.owner === userEmail
-        );
-        setUserBookings(bookingsForThisListing);
-      } catch (err) {
-        console.error('Failed to fetch bookings:', err);
       }
     };
 
@@ -382,6 +382,7 @@ function ListingDetail({ token, userEmail }) {
               listingPrice={listing.price}
               token={token}
               availability={listing.availability}
+              onBookingSuccess={fetchUserBookings}
             />
           </Box>
         )}

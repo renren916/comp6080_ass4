@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Card, CardMedia, CardContent, Typography, Box } from '@mui/material';
+import { Card, CardMedia, CardContent, Typography, Box, Chip } from '@mui/material';
 
 // Extract YouTube ID from embed URL
 const getYouTubeID = (url) => {
@@ -8,8 +8,12 @@ const getYouTubeID = (url) => {
   return match ? match[1] : null;
 }
 
-function PublishedListingCard({ listing, dateRange }) {
+function PublishedListingCard({ listing, dateRange, userBookings = [] }) {
   const { id, title, thumbnail, reviews, metadata, price, address } = listing;
+  
+  // Check booking status
+  const hasBooking = userBookings.length > 0;
+  const hasAcceptedBooking = userBookings.some(b => b.status === 'accepted');
 
   const totalReviews = reviews ? reviews.length : 0;
   const youtubeUrl = metadata?.youtubeUrl || '';
@@ -53,9 +57,27 @@ function PublishedListingCard({ listing, dateRange }) {
         />
       )}
       <CardContent sx={{ flexGrow: 1 }}>
-        <Typography gutterBottom variant="h6" component="h2" noWrap>
-          {title}
-        </Typography>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
+          <Typography gutterBottom variant="h6" component="h2" noWrap sx={{ flex: 1, mr: 1 }}>
+            {title}
+          </Typography>
+          {hasAcceptedBooking && (
+            <Chip 
+              label="Accepted" 
+              color="success" 
+              size="small"
+              sx={{ fontWeight: 'bold' }}
+            />
+          )}
+          {hasBooking && !hasAcceptedBooking && (
+            <Chip 
+              label="Booked" 
+              color="primary" 
+              size="small"
+              sx={{ fontWeight: 'bold' }}
+            />
+          )}
+        </Box>
 
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
           {city}
