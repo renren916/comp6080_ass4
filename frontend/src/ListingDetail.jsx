@@ -14,17 +14,22 @@ import {
   CardMedia,
   Rating,
   Avatar,
+  Alert,
+  AlertTitle,
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import PendingIcon from '@mui/icons-material/Pending';
+import CancelIcon from '@mui/icons-material/Cancel';
 import ErrorPopup from './ErrorPopup.jsx';
 
-function ListingDetail() {
-  // Note: token and userEmail props will be added in later commits for booking status
+function ListingDetail({ token, userEmail }) {
   const { listingId } = useParams();
   const navigate = useNavigate();
 
   const [listing, setListing] = useState(null);
+  const [userBookings, setUserBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -42,8 +47,24 @@ function ListingDetail() {
       }
     };
 
+    const fetchUserBookings = async () => {
+      if (!token || !userEmail) return;
+      try {
+        const response = await axios.get('http://localhost:5005/bookings', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const bookingsForThisListing = response.data.bookings.filter(
+          booking => booking.listingId === listingId && booking.owner === userEmail
+        );
+        setUserBookings(bookingsForThisListing);
+      } catch (err) {
+        console.error('Failed to fetch bookings:', err);
+      }
+    };
+
     fetchListingDetail();
-  }, [listingId]);
+    fetchUserBookings();
+  }, [listingId, token, userEmail]);
 
   // Calculate average rating
   const getAverageRating = (reviews) => {
@@ -71,6 +92,44 @@ function ListingDetail() {
   const getTotalBedrooms = (bedroomSetup) => {
     if (!bedroomSetup || !Array.isArray(bedroomSetup)) return 0;
     return bedroomSetup.length;
+  };
+
+  // Get booking status icon
+  const getBookingStatusIcon = (status) => {
+    switch (status) {
+    case 'accepted':
+      return <CheckCircleIcon color="success" />;
+    case 'pending':
+      return <PendingIcon color="warning" />;
+    case 'declined':
+      return <CancelIcon color="error" />;
+    default:
+      return null;
+    }
+  };
+
+  // Get booking status color
+  const getBookingStatusColor = (status) => {
+    switch (status) {
+    case 'accepted':
+      return 'success';
+    case 'pending':
+      return 'warning';
+    case 'declined':
+      return 'error';
+    default:
+      return 'info';
+    }
+  };
+
+  // Format date
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-AU', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
   };
 
   if (loading) {
@@ -134,6 +193,30 @@ function ListingDetail() {
       >
         Back to Listings
       </Button>
+
+      {/* User Booking Status */}
+      {token && userBookings.length > 0 && (
+        <Alert 
+          severity={getBookingStatusColor(userBookings[0].status)} 
+          icon={getBookingStatusIcon(userBookings[0].status)}
+          sx={{ mb: 2 }}
+        >
+          <AlertTitle>Your Booking Status</AlertTitle>
+          {userBookings.map((booking, index) => (
+            <Box key={booking.id} sx={{ mt: index > 0 ? 1 : 0 }}>
+              <Typography variant="body2">
+                <strong>Status:</strong> {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
+              </Typography>
+              <Typography variant="body2">
+                <strong>Dates:</strong> {formatDate(booking.dateRange.start)} - {formatDate(booking.dateRange.end)}
+              </Typography>
+              <Typography variant="body2">
+                <strong>Total Price:</strong> ${booking.totalPrice}
+              </Typography>
+            </Box>
+          ))}
+        </Alert>
+      )}
 
       {/* Main Content */}
       <Paper sx={{ p: 3 }}>
