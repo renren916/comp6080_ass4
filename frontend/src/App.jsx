@@ -10,6 +10,7 @@ import LandingScreen from './LandingScreen.jsx';
 import MyListings from './MyListings.jsx';
 import CreateListing from './CreateListing.jsx';
 import EditListing from './EditListing.jsx';
+import ListingDetail from './ListingDetail.jsx';
 
 function App() {
 
@@ -72,6 +73,7 @@ function App() {
               <Route path='/mylistings' element={<MyListings token={token} userEmail={userEmail} />} />
               <Route path='/listings/new' element={<CreateListing token={token} />} />
               <Route path='/listings/edit/:listingId' element={<EditListing token={token} />} />
+              <Route path='/listings/:listingId' element={<ListingDetail token={token} userEmail={userEmail} />} />
             </>
           )}        
         </Routes>

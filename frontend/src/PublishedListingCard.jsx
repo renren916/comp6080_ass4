@@ -19,8 +19,22 @@ function PublishedListingCard({ listing }) {
   const city = address?.city || 'N/A';
 
   return (
-    // <Card component={Link} to={`/listings/${id}`} sx={{ textDecoration: 'none' }}>
-    <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column', width: 345 }}>
+    <Card 
+      component={Link} 
+      to={`/listings/${id}`} 
+      sx={{ 
+        height: '100%', 
+        display: 'flex', 
+        flexDirection: 'column', 
+        width: 345,
+        textDecoration: 'none',
+        '&:hover': {
+          boxShadow: 6,
+          transform: 'translateY(-4px)',
+          transition: 'all 0.3s ease'
+        }
+      }}
+    >
       {youtubeID ? (
         <CardMedia
           component="iframe"
