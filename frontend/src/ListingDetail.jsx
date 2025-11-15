@@ -16,6 +16,12 @@ import {
   Avatar,
   Alert,
   AlertTitle,
+  Tooltip,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  LinearProgress,
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
@@ -35,6 +41,8 @@ function ListingDetail({ token, userEmail }) {
   const [userBookings, setUserBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [selectedRating, setSelectedRating] = useState(null);
+  const [isRatingDialogOpen, setIsRatingDialogOpen] = useState(false);
 
   const searchDateRange = location.state?.dateRange;
 
@@ -135,6 +143,30 @@ function ListingDetail({ token, userEmail }) {
       month: 'short',
       day: 'numeric',
     });
+  };
+
+  // Get rating breakdown (count for each star)
+  const getRatingBreakdown = (reviews) => {
+    if (!reviews || reviews.length === 0) return {};
+    const breakdown = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    reviews.forEach(review => {
+      const rating = Math.round(review.rating || 0);
+      if (rating >= 1 && rating <= 5) {
+        breakdown[rating]++;
+      }
+    });
+    return breakdown;
+  };
+
+  // Handle star click to show reviews for that rating
+  const handleStarClick = (rating) => {
+    setSelectedRating(rating);
+    setIsRatingDialogOpen(true);
+  };
+
+  const handleCloseDialog = () => {
+    setIsRatingDialogOpen(false);
+    setSelectedRating(null);
   };
 
   if (loading) {
@@ -263,12 +295,55 @@ function ListingDetail({ token, userEmail }) {
           </Typography>
         </Box>
 
-        {/* Rating and Reviews */}
+        {/* Rating and Reviews with Advanced Breakdown */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
-          <Rating value={parseFloat(avgRating)} precision={0.1} readOnly />
-          <Typography variant="h6">
-            {avgRating}
-          </Typography>
+          <Tooltip
+            title={
+              <Box sx={{ p: 1, minWidth: 250 }}>
+                <Typography variant="subtitle2" gutterBottom>
+                  Rating Breakdown
+                </Typography>
+                {[5, 4, 3, 2, 1].map(star => {
+                  const breakdown = getRatingBreakdown(listing.reviews);
+                  const count = breakdown[star] || 0;
+                  const total = listing.reviews?.length || 1;
+                  const percentage = ((count / total) * 100).toFixed(0);
+                  return (
+                    <Box key={star} sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
+                      <Typography variant="body2" sx={{ minWidth: 60 }}>
+                        {star} star{star > 1 ? 's' : ''}
+                      </Typography>
+                      <LinearProgress
+                        variant="determinate"
+                        value={count > 0 ? parseFloat(percentage) : 0}
+                        sx={{ flex: 1, height: 8, borderRadius: 1 }}
+                      />
+                      <Typography variant="body2" sx={{ minWidth: 70 }}>
+                        {percentage}% ({count})
+                      </Typography>
+                    </Box>
+                  );
+                })}
+              </Box>
+            }
+            arrow
+            placement="bottom-start"
+          >
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, cursor: 'pointer' }}>
+              <Rating
+                value={parseFloat(avgRating)}
+                precision={0.1}
+                readOnly
+                onClick={(e) => {
+                  const clickedRating = Math.ceil((e.nativeEvent.offsetX / e.currentTarget.offsetWidth) * 5);
+                  handleStarClick(Math.max(1, Math.min(5, clickedRating)));
+                }}
+              />
+              <Typography variant="h6">
+                {avgRating}
+              </Typography>
+            </Box>
+          </Tooltip>
           <Typography variant="body2" color="text.secondary">
             ({listing.reviews?.length || 0} {listing.reviews?.length === 1 ? 'review' : 'reviews'})
           </Typography>
@@ -439,6 +514,53 @@ function ListingDetail({ token, userEmail }) {
           )}
         </Box>
       </Paper>
+
+      {/* Rating Details Dialog */}
+      <Dialog
+        open={isRatingDialogOpen}
+        onClose={handleCloseDialog}
+        maxWidth="md"
+        fullWidth
+      >
+        <DialogTitle>
+          {selectedRating} Star Reviews
+        </DialogTitle>
+        <DialogContent>
+          {listing.reviews && listing.reviews.filter(r => Math.round(r.rating) === selectedRating).length > 0 ? (
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 2 }}>
+              {listing.reviews
+                .filter(review => Math.round(review.rating) === selectedRating)
+                .map((review, index) => (
+                  <Paper key={index} sx={{ p: 2, bgcolor: 'background.default' }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                      <Avatar sx={{ mr: 2, bgcolor: 'primary.main' }}>
+                        {review.reviewer?.charAt(0)?.toUpperCase() || 'U'}
+                      </Avatar>
+                      <Box>
+                        <Typography variant="subtitle2">
+                          {review.reviewer || 'Anonymous'}
+                        </Typography>
+                        <Rating value={review.rating || 0} readOnly size="small" />
+                      </Box>
+                    </Box>
+                    {review.comment && (
+                      <Typography variant="body2" color="text.secondary">
+                        {review.comment}
+                      </Typography>
+                    )}
+                  </Paper>
+                ))}
+            </Box>
+          ) : (
+            <Typography variant="body2" color="text.secondary">
+              No reviews with {selectedRating} stars
+            </Typography>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleCloseDialog}>Close</Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }
