@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import {
   Box,
@@ -27,11 +27,14 @@ import ErrorPopup from './ErrorPopup.jsx';
 function ListingDetail({ token, userEmail }) {
   const { listingId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [listing, setListing] = useState(null);
   const [userBookings, setUserBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  const searchDateRange = location.state?.dateRange;
 
   useEffect(() => {
     const fetchListingDetail = async () => {
@@ -155,6 +158,17 @@ function ListingDetail({ token, userEmail }) {
   const totalBeds = getTotalBeds(listing.metadata?.bedroomSetup);
   const totalBedrooms = getTotalBedrooms(listing.metadata?.bedroomSetup);
 
+  // Calculate price based on date range if provided
+  let priceDisplay = `$${listing.price} / night`;
+  let numberOfNights = null;
+  if (searchDateRange?.start && searchDateRange?.end) {
+    const startDate = new Date(searchDateRange.start);
+    const endDate = new Date(searchDateRange.end);
+    numberOfNights = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24));
+    const totalPrice = listing.price * numberOfNights;
+    priceDisplay = `$${totalPrice} for ${numberOfNights} night${numberOfNights > 1 ? 's' : ''}`;
+  }
+
   // Collect all images (thumbnail + property images)
   const allImages = [];
   if (listing.thumbnail) {
@@ -226,7 +240,16 @@ function ListingDetail({ token, userEmail }) {
             {listing.title}
           </Typography>
           {listing.metadata?.propertyType && (
-            <Chip label={listing.metadata.propertyType} color="primary" />
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <Typography variant="h6" color="text.secondary">
+                Type:
+              </Typography>
+              <Chip 
+                label={listing.metadata.propertyType} 
+                color="primary" 
+                sx={{ fontSize: '1rem', height: '36px', fontWeight: 'bold' }}
+              />
+            </Box>
           )}
         </Box>
 
@@ -294,8 +317,13 @@ function ListingDetail({ token, userEmail }) {
         {/* Price */}
         <Box sx={{ mb: 3 }}>
           <Typography variant="h5" color="primary">
-            ${listing.price} / night
+            {priceDisplay}
           </Typography>
+          {numberOfNights && (
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+              (${listing.price} × {numberOfNights} night{numberOfNights > 1 ? 's' : ''})
+            </Typography>
+          )}
         </Box>
 
         {/* Quick Info */}

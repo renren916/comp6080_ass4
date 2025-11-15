@@ -8,7 +8,7 @@ const getYouTubeID = (url) => {
   return match ? match[1] : null;
 }
 
-function PublishedListingCard({ listing }) {
+function PublishedListingCard({ listing, dateRange }) {
   const { id, title, thumbnail, reviews, metadata, price, address } = listing;
 
   const totalReviews = reviews ? reviews.length : 0;
@@ -21,7 +21,8 @@ function PublishedListingCard({ listing }) {
   return (
     <Card 
       component={Link} 
-      to={`/listings/${id}`} 
+      to={`/listings/${id}`}
+      state={{ dateRange }} 
       sx={{ 
         height: '100%', 
         display: 'flex', 

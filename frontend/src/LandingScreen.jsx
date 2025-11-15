@@ -354,7 +354,10 @@ function LandingScreen(props) {
         <Grid container spacing={3}>
           {listings.map((listing) => (
             <Grid item xs={12} sm={6} md={4} key={listing.id}>
-              <PublishedListingCard listing={listing} />
+              <PublishedListingCard 
+                listing={listing} 
+                dateRange={startDate && endDate ? { start: startDate, end: endDate } : null}
+              />
             </Grid>
           ))}
         </Grid>
