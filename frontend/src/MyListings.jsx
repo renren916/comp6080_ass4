@@ -6,11 +6,13 @@ import AddIcon from '@mui/icons-material/Add';
 import ErrorPopup from './ErrorPopup.jsx';
 import ListingCard from './ListingCard.jsx';
 import PublishModal from './PublishModal.jsx';
+import ProfitGraph from './ProfitGraph.jsx';
 
 function MyListings(props) {
   const { token, userEmail } = props;
   const navigate = useNavigate();
   const [myListings, setMyListings] = useState([]);
+  const [allBookings, setAllBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -36,12 +38,22 @@ function MyListings(props) {
         };
       });
       setMyListings(fullListings);
+
+      // Fetch all bookings for the user's listings
+      const bookingsResponse = await axios.get('http://localhost:5005/bookings', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const myListingIds = fullListings.map(listing => listing.id);
+      const relevantBookings = bookingsResponse.data.bookings.filter(
+        booking => myListingIds.includes(Number(booking.listingId))
+      );
+      setAllBookings(relevantBookings);
     } catch (err) {
       setError(err.response?.data?.error || 'An unknown error occurred while fetching listings.');
     } finally {
       setLoading(false);
     }
-  }, [userEmail]);
+  }, [userEmail, token]);
 
   useEffect(() => {
     if (!token) {
@@ -126,6 +138,10 @@ function MyListings(props) {
           Create New Listing
         </Button>
       </Box>
+
+      {myListings.length > 0 && allBookings.length > 0 && (
+        <ProfitGraph bookings={allBookings} />
+      )}
 
       {myListings.length === 0 ? (
         <Typography>You have not created any listings yet.</Typography>
