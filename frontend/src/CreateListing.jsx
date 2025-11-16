@@ -46,6 +46,58 @@ function CreateListing(props) {
     }
   }, [token, navigate]);
 
+  // Handle JSON file upload
+  const handleJsonUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+
+      // Validate JSON structure
+      if (!data.title || !data.address || !data.price) {
+        setError('Invalid JSON format: missing required fields (title, address, price)');
+        return;
+      }
+
+      if (!data.address.street || !data.address.city || !data.address.state) {
+        setError('Invalid JSON format: address must contain street, city, and state');
+        return;
+      }
+
+      // Populate form fields
+      setTitle(data.title || '');
+      setStreet(data.address.street || '');
+      setCity(data.address.city || '');
+      setState(data.address.state || '');
+      setPrice(data.price || 0);
+      
+      if (data.thumbnail) {
+        setThumbnail(data.thumbnail);
+      }
+
+      if (data.metadata) {
+        setPropertyType(data.metadata.propertyType || '');
+        setBathrooms(data.metadata.bathrooms || 0);
+        setAmenities(data.metadata.amenities || '');
+        setYoutubeUrl(data.metadata.youtubeUrl || '');
+        
+        if (data.metadata.bedroomSetup && Array.isArray(data.metadata.bedroomSetup)) {
+          const bedroomsWithIds = data.metadata.bedroomSetup.map(bedroom => ({
+            id: uuidv4(),
+            bedTypes: bedroom.bedTypes || []
+          }));
+          setBedroomSetup(bedroomsWithIds.length > 0 ? bedroomsWithIds : [{ id: uuidv4(), bedTypes: [] }]);
+        }
+      }
+
+      setError('');
+    } catch (err) {
+      setError('Failed to parse JSON file: ' + err.message);
+    }
+  };
+
   const handleThumbnailUpload = async (e) => {
     const file = e.target.files[0];
     if (file) {
@@ -136,10 +188,30 @@ function CreateListing(props) {
   return (
     <Paper sx={{ maxWidth: 800, margin: 'auto', padding: 3 }}>
       <ErrorPopup error={error} setError={setError} />
-      <Typography variant="h4" component="h1" gutterBottom>
-        Create New Listing
-      </Typography>
-      <Box component="form" onSubmit={handleSubmit} noValidate sx={{ mt: 3 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 3 }}>
+        <Typography variant="h4" component="h1">
+          Create New Listing
+        </Typography>
+        {/* JSON Upload Section */}
+        <Box sx={{ p: 2, border: '2px dashed #ccc', borderRadius: 2, textAlign: 'center', minWidth: 280 }}>
+          <Typography variant="subtitle1" gutterBottom>
+            Quick Upload
+          </Typography>
+          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
+            Upload JSON to auto-fill
+          </Typography>
+          <Button variant="outlined" component="label" size="small">
+            Upload JSON File
+            <input 
+              type="file" 
+              hidden 
+              accept="application/json,.json"
+              onChange={handleJsonUpload} 
+            />
+          </Button>
+        </Box>
+      </Box>
+      <Box component="form" onSubmit={handleSubmit} noValidate sx={{ mt: -9 }}>
         <Grid container spacing={4}>
           <Grid item xs={12}>
             <TextField

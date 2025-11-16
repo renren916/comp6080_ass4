@@ -1,0 +1,27 @@
+{
+  "title": "Luxury Beachfront Villa",
+  "address": {
+    "street": "123 Ocean Drive",
+    "city": "Sydney",
+    "state": "NSW"
+  },
+  "price": 350,
+  "thumbnail": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+  "metadata": {
+    "propertyType": "Villa",
+    "bathrooms": 3,
+    "amenities": "WiFi, Pool, Ocean View, Air Conditioning, Kitchen, Parking",
+    "youtubeUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+    "bedroomSetup": [
+      {
+        "bedTypes": ["King"]
+      },
+      {
+        "bedTypes": ["Queen", "Single"]
+      },
+      {
+        "bedTypes": ["Double", "Double"]
+      }
+    ]
+  }
+}
