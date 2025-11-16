@@ -55,14 +55,10 @@ function ProfitGraph({ bookings }) {
     return chartData;
   }, [bookings]);
 
-  const { totalProfit, acceptedBookings, totalBookings } = useMemo(() => {
+  const { totalProfit } = useMemo(() => {
     const total = profitData.reduce((sum, day) => sum + day.profit, 0);
-    const accepted = bookings.filter(b => b.status === 'accepted').length;
-    const allBookings = bookings.length;
     return {
       totalProfit: total,
-      acceptedBookings: accepted,
-      totalBookings: allBookings
     };
   }, [profitData, bookings]);
 

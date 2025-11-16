@@ -12,11 +12,21 @@ import CreateListing from './CreateListing.jsx';
 import EditListing from './EditListing.jsx';
 import ListingDetail from './ListingDetail.jsx';
 import ManageBookings from './ManageBookings.jsx';
+import NotificationPanel from './NotificationPanel.jsx';
+import useNotifications from './useNotifications.jsx';
 
 function App() {
 
   const [token, setToken] = useState('CHECKING');
   const [userEmail, setUserEmail] = useState(null);
+
+  const {
+    notifications,
+    unreadCount,
+    markAsRead,
+    markAllAsRead,
+    clearNotification,
+  } = useNotifications(token !== 'CHECKING' ? token : null, userEmail);
 
   const handleSetToken = (newToken, newEmail) => {
     setToken(newToken);
@@ -52,6 +62,13 @@ function App() {
             <>
               <Button color="inherit" component={Link} to="/">Home</Button>
               <Button color="inherit" component={Link} to="/mylistings">My Listings</Button>
+              <NotificationPanel
+                notifications={notifications}
+                unreadCount={unreadCount}
+                onMarkAsRead={markAsRead}
+                onMarkAllAsRead={markAllAsRead}
+                onClearNotification={clearNotification}
+              />
               <Button color="inherit" onClick={logout}>Logout</Button>
             </>
           ) : (
