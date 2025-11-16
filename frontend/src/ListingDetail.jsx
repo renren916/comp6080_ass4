@@ -309,7 +309,22 @@ function ListingDetail({ token, userEmail }) {
                   const total = listing.reviews?.length || 1;
                   const percentage = ((count / total) * 100).toFixed(0);
                   return (
-                    <Box key={star} sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
+                    <Box
+                      key={star}
+                      onClick={() => handleStarClick(star)}
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1,
+                        mb: 0.5,
+                        cursor: 'pointer',
+                        p: 0.5,
+                        borderRadius: 1,
+                        '&:hover': {
+                          bgcolor: 'rgba(255, 255, 255, 0.1)',
+                        },
+                      }}
+                    >
                       <Typography variant="body2" sx={{ minWidth: 60 }}>
                         {star} star{star > 1 ? 's' : ''}
                       </Typography>
@@ -329,16 +344,24 @@ function ListingDetail({ token, userEmail }) {
             arrow
             placement="bottom-start"
           >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, cursor: 'pointer' }}>
-              <Rating
-                value={parseFloat(avgRating)}
-                precision={0.1}
-                readOnly
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <Box
                 onClick={(e) => {
-                  const clickedRating = Math.ceil((e.nativeEvent.offsetX / e.currentTarget.offsetWidth) * 5);
+                  e.stopPropagation();
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const clickX = e.clientX - rect.left;
+                  const starWidth = rect.width / 5;
+                  const clickedRating = Math.ceil(clickX / starWidth);
                   handleStarClick(Math.max(1, Math.min(5, clickedRating)));
                 }}
-              />
+                sx={{ cursor: 'pointer', display: 'flex' }}
+              >
+                <Rating
+                  value={parseFloat(avgRating)}
+                  precision={0.1}
+                  readOnly
+                />
+              </Box>
               <Typography variant="h6">
                 {avgRating}
               </Typography>
