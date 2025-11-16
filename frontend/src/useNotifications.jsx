@@ -4,10 +4,47 @@ import axios from 'axios';
 const POLLING_INTERVAL = 5000; // Poll every 5 seconds
 
 function useNotifications(token, userEmail) {
-  const [notifications, setNotifications] = useState([]);
-  const [unreadCount, setUnreadCount] = useState(0);
+  const STORAGE_KEY = `airbrb_notifications_${userEmail}`;
+  const UNREAD_COUNT_KEY = `airbrb_unread_count_${userEmail}`;
+
+  const [notifications, setNotifications] = useState(() => {
+    if (!userEmail) return [];
+    const stored = localStorage.getItem(`airbrb_notifications_${userEmail}`);
+    return stored ? JSON.parse(stored) : [];
+  });
+  const [unreadCount, setUnreadCount] = useState(() => {
+    if (!userEmail) return 0;
+    const stored = localStorage.getItem(`airbrb_unread_count_${userEmail}`);
+    return stored ? parseInt(stored, 10) : 0;
+  });
   const previousBookingsRef = useRef(new Map());
   const myListingsRef = useRef([]);
+  const isInitializedRef = useRef(false);
+  const previousUserEmailRef = useRef(userEmail);
+
+  // Update notifications when user changes
+  useEffect(() => {
+    if (userEmail && userEmail !== previousUserEmailRef.current) {
+      // User changed, load new user's notifications
+      const stored = localStorage.getItem(`airbrb_notifications_${userEmail}`);
+      setNotifications(stored ? JSON.parse(stored) : []);
+      
+      const storedCount = localStorage.getItem(`airbrb_unread_count_${userEmail}`);
+      setUnreadCount(storedCount ? parseInt(storedCount, 10) : 0);
+      
+      // Reset polling state for new user
+      isInitializedRef.current = false;
+      previousBookingsRef.current = new Map();
+    } else if (!userEmail && previousUserEmailRef.current) {
+      // User logged out, clear notifications
+      setNotifications([]);
+      setUnreadCount(0);
+      isInitializedRef.current = false;
+      previousBookingsRef.current = new Map();
+    }
+    
+    previousUserEmailRef.current = userEmail;
+  }, [userEmail]);
 
   const fetchNotifications = useCallback(async () => {
     if (!token || !userEmail) return;
@@ -21,10 +58,17 @@ function useNotifications(token, userEmail) {
       ]);
 
       const allBookings = bookingsResponse.data.bookings;
-      const myListings = listingsResponse.data.listings.filter(
+      const allListings = listingsResponse.data.listings;
+      const myListings = allListings.filter(
         listing => listing.owner === userEmail
       );
       myListingsRef.current = myListings;
+
+      // Create a map for quick listing lookup
+      const listingMap = new Map();
+      allListings.forEach(listing => {
+        listingMap.set(listing.id, listing.title);
+      });
 
       const newNotifications = [];
       const currentBookings = new Map();
@@ -38,54 +82,77 @@ function useNotifications(token, userEmail) {
         );
         const isMyBooking = booking.owner === userEmail;
 
-        if (isMyListing && !previousBooking && booking.status === 'pending') {
-          newNotifications.push({
-            id: `booking-${booking.id}-${Date.now()}`,
-            bookingId: booking.id,
-            type: 'NEW_BOOKING_REQUEST',
-            message: `New booking request from ${booking.owner}`,
-            timestamp: new Date().toISOString(),
-            read: false,
-            listingId: booking.listingId,
-          });
-        }
+        // Only create notification if this is not the first fetch AND booking is new/changed
+        if (isInitializedRef.current) {
+          const listingTitle = listingMap.get(Number(booking.listingId)) || 'Unknown Listing';
 
-        if (isMyBooking && previousBooking) {
-          if (
-            previousBooking.status === 'pending' &&
-            booking.status === 'accepted'
-          ) {
+          if (isMyListing && !previousBooking && booking.status === 'pending') {
             newNotifications.push({
-              id: `booking-${booking.id}-accepted-${Date.now()}`,
+              id: `booking-${booking.id}-${Date.now()}`,
               bookingId: booking.id,
-              type: 'BOOKING_ACCEPTED',
-              message: `Your booking request was accepted`,
+              type: 'NEW_BOOKING_REQUEST',
+              message: `New booking request from ${booking.owner} for "${listingTitle}"`,
               timestamp: new Date().toISOString(),
               read: false,
               listingId: booking.listingId,
+              listingTitle,
             });
-          } else if (
-            previousBooking.status === 'pending' &&
-            booking.status === 'declined'
-          ) {
-            newNotifications.push({
-              id: `booking-${booking.id}-declined-${Date.now()}`,
-              bookingId: booking.id,
-              type: 'BOOKING_DECLINED',
-              message: `Your booking request was declined`,
-              timestamp: new Date().toISOString(),
-              read: false,
-              listingId: booking.listingId,
-            });
+          }
+
+          if (isMyBooking && previousBooking) {
+            if (
+              previousBooking.status === 'pending' &&
+              booking.status === 'accepted'
+            ) {
+              newNotifications.push({
+                id: `booking-${booking.id}-accepted-${Date.now()}`,
+                bookingId: booking.id,
+                type: 'BOOKING_ACCEPTED',
+                message: `Your booking request for "${listingTitle}" was accepted`,
+                timestamp: new Date().toISOString(),
+                read: false,
+                listingId: booking.listingId,
+                listingTitle,
+              });
+            } else if (
+              previousBooking.status === 'pending' &&
+              booking.status === 'declined'
+            ) {
+              newNotifications.push({
+                id: `booking-${booking.id}-declined-${Date.now()}`,
+                bookingId: booking.id,
+                type: 'BOOKING_DECLINED',
+                message: `Your booking request for "${listingTitle}" was declined`,
+                timestamp: new Date().toISOString(),
+                read: false,
+                listingId: booking.listingId,
+                listingTitle,
+              });
+            }
           }
         }
       });
 
       previousBookingsRef.current = currentBookings;
+      
+      // Mark as initialized after first fetch
+      if (!isInitializedRef.current) {
+        isInitializedRef.current = true;
+      }
 
       if (newNotifications.length > 0) {
-        setNotifications(prev => [...newNotifications, ...prev]);
-        setUnreadCount(prev => prev + newNotifications.length);
+        const storageKey = `airbrb_notifications_${userEmail}`;
+        const countKey = `airbrb_unread_count_${userEmail}`;
+        setNotifications(prev => {
+          const updated = [...newNotifications, ...prev];
+          localStorage.setItem(storageKey, JSON.stringify(updated));
+          return updated;
+        });
+        setUnreadCount(prev => {
+          const newCount = prev + newNotifications.length;
+          localStorage.setItem(countKey, newCount.toString());
+          return newCount;
+        });
       }
     } catch (error) {
       console.error('Error fetching notifications:', error);
@@ -103,28 +170,54 @@ function useNotifications(token, userEmail) {
   }, [token, userEmail, fetchNotifications]);
 
   const markAsRead = useCallback((notificationId) => {
-    setNotifications(prev =>
-      prev.map(notif =>
+    if (!userEmail) return;
+    const storageKey = `airbrb_notifications_${userEmail}`;
+    const countKey = `airbrb_unread_count_${userEmail}`;
+    setNotifications(prev => {
+      const updated = prev.map(notif =>
         notif.id === notificationId ? { ...notif, read: true } : notif
-      )
-    );
-    setUnreadCount(prev => Math.max(0, prev - 1));
-  }, []);
+      );
+      localStorage.setItem(storageKey, JSON.stringify(updated));
+      return updated;
+    });
+    setUnreadCount(prev => {
+      const newCount = Math.max(0, prev - 1);
+      localStorage.setItem(countKey, newCount.toString());
+      return newCount;
+    });
+  }, [userEmail]);
 
   const markAllAsRead = useCallback(() => {
-    setNotifications(prev => prev.map(notif => ({ ...notif, read: true })));
+    if (!userEmail) return;
+    const storageKey = `airbrb_notifications_${userEmail}`;
+    const countKey = `airbrb_unread_count_${userEmail}`;
+    setNotifications(prev => {
+      const updated = prev.map(notif => ({ ...notif, read: true }));
+      localStorage.setItem(storageKey, JSON.stringify(updated));
+      return updated;
+    });
     setUnreadCount(0);
-  }, []);
+    localStorage.setItem(countKey, '0');
+  }, [userEmail]);
 
   const clearNotification = useCallback((notificationId) => {
+    if (!userEmail) return;
+    const storageKey = `airbrb_notifications_${userEmail}`;
+    const countKey = `airbrb_unread_count_${userEmail}`;
     setNotifications(prev => {
       const notif = prev.find(n => n.id === notificationId);
       if (notif && !notif.read) {
-        setUnreadCount(count => Math.max(0, count - 1));
+        setUnreadCount(count => {
+          const newCount = Math.max(0, count - 1);
+          localStorage.setItem(countKey, newCount.toString());
+          return newCount;
+        });
       }
-      return prev.filter(n => n.id !== notificationId);
+      const updated = prev.filter(n => n.id !== notificationId);
+      localStorage.setItem(storageKey, JSON.stringify(updated));
+      return updated;
     });
-  }, []);
+  }, [userEmail]);
 
   return {
     notifications,

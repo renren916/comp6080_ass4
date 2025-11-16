@@ -118,6 +118,9 @@ function LandingScreen(props) {
           console.error("Could not fetch user bookings", bookingError);
           // Non-fatal, just means sorting might be off
         }
+      } else {
+        // Clear bookings when logged out
+        setUserBookings([]);
       }
       
       // Separate listings into two groups
