@@ -75,6 +75,23 @@ function MyListings(props) {
     setPublishModalOpen(true);
   };
 
+  const handleUnpublish = async (listingId) => {
+    try {
+      await axios.put(
+        `http://localhost:5005/listings/unpublish/${listingId}`,
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      fetchMyListings();
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to unpublish listing.');
+    }
+  };
+
   if (loading) {
     return (
       <CircularProgress sx={{ display: 'block', margin: 'auto' }} />
@@ -120,7 +137,8 @@ function MyListings(props) {
                 listing={listing} 
                 token={token} 
                 onDelete={handleDelete}
-                onPublish={handleOpenPublishModal} 
+                onPublish={handleOpenPublishModal}
+                onUnpublish={handleUnpublish}
               />
             </Grid>
           ))}

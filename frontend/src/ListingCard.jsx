@@ -28,7 +28,7 @@ const getTotalBeds = (bedroomSetup) => {
   }, 0);
 };
 
-function ListingCard({ listing, onDelete, onPublish }) {
+function ListingCard({ listing, onDelete, onPublish, onUnpublish }) {
   const { id, title, thumbnail, price, reviews, metadata, published } = listing;
 
   const avgRating = getAverageRating(reviews);
@@ -116,7 +116,16 @@ function ListingCard({ listing, onDelete, onPublish }) {
           </Button>
         </Box>
 
-        {!published && (
+        {published ? (
+          <Button 
+            size="small" 
+            color="warning"
+            variant="contained"
+            onClick={() => onUnpublish(id)}
+          >
+            Unpublish
+          </Button>
+        ) : (
           <Button 
             size="small" 
             color="primary"
