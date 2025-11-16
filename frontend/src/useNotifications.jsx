@@ -4,8 +4,6 @@ import axios from 'axios';
 const POLLING_INTERVAL = 5000; // Poll every 5 seconds
 
 function useNotifications(token, userEmail) {
-  const STORAGE_KEY = `airbrb_notifications_${userEmail}`;
-  const UNREAD_COUNT_KEY = `airbrb_unread_count_${userEmail}`;
 
   const [notifications, setNotifications] = useState(() => {
     if (!userEmail) return [];

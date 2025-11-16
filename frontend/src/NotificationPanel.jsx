@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import PropTypes from 'prop-types';
-import {IconButton, Badge, Menu, MenuItem, List, ListItem, ListItemText, Typography, Box, Divider, Button, Paper} from '@mui/material';
+import { IconButton, Badge, Menu, List, ListItem, ListItemText, Typography, Box, Divider, Button } from '@mui/material';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import CloseIcon from '@mui/icons-material/Close';
@@ -26,25 +26,25 @@ function NotificationPanel({ notifications, unreadCount, onMarkAsRead, onMarkAll
 
   const getNotificationColor = (type) => {
     switch (type) {
-      case 'NEW_BOOKING_REQUEST':
-        return 'info.main';
-      case 'BOOKING_ACCEPTED':
-        return 'success.main';
-      case 'BOOKING_DECLINED':
-        return 'error.main';
-      default:
-        return 'text.primary';
+    case 'NEW_BOOKING_REQUEST':
+      return 'info.main';
+    case 'BOOKING_ACCEPTED':
+      return 'success.main';
+    case 'BOOKING_DECLINED':
+      return 'error.main';
+    default:
+      return 'text.primary';
     }
   };
 
   const getNotificationIcon = (type) => {
     switch (type) {
-      case 'BOOKING_ACCEPTED':
-        return <CheckIcon fontSize="small" />;
-      case 'BOOKING_DECLINED':
-        return <CloseIcon fontSize="small" />;
-      default:
-        return null;
+    case 'BOOKING_ACCEPTED':
+      return <CheckIcon fontSize="small" />;
+    case 'BOOKING_DECLINED':
+      return <CloseIcon fontSize="small" />;
+    default:
+      return null;
     }
   };
 
