@@ -11,6 +11,7 @@ import MyListings from './MyListings.jsx';
 import CreateListing from './CreateListing.jsx';
 import EditListing from './EditListing.jsx';
 import ListingDetail from './ListingDetail.jsx';
+import ManageBookings from './ManageBookings.jsx';
 
 function App() {
 
@@ -74,6 +75,7 @@ function App() {
               <Route path='/listings/new' element={<CreateListing token={token} />} />
               <Route path='/listings/edit/:listingId' element={<EditListing token={token} />} />
               <Route path='/listings/:listingId' element={<ListingDetail token={token} userEmail={userEmail} />} />
+              <Route path='/listings/bookings/:listingId' element={<ManageBookings token={token} />} />
             </>
           )}        
         </Routes>

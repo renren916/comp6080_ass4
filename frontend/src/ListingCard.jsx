@@ -98,41 +98,55 @@ function ListingCard({ listing, onDelete, onPublish, onUnpublish }) {
         </Typography>
       </CardContent>
       
-      <CardActions sx={{ justifyContent: 'space-between' }}>
-        <Box>
-          <Button 
-            size="small" 
-            component={Link} 
-            to={`/listings/edit/${id}`}
-          >
-            Edit
-          </Button>
-          <Button 
-            size="small" 
-            color="error"
-            onClick={() => onDelete(id)}
-          >
-            Delete
-          </Button>
+      <CardActions sx={{ flexDirection: 'column', gap: 1, alignItems: 'stretch' }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+          <Box>
+            <Button 
+              size="small" 
+              component={Link} 
+              to={`/listings/edit/${id}`}
+            >
+              Edit
+            </Button>
+            <Button 
+              size="small" 
+              color="error"
+              onClick={() => onDelete(id)}
+            >
+              Delete
+            </Button>
+          </Box>
+
+          {published ? (
+            <Button 
+              size="small" 
+              color="warning"
+              variant="contained"
+              onClick={() => onUnpublish(id)}
+            >
+              Unpublish
+            </Button>
+          ) : (
+            <Button 
+              size="small" 
+              color="primary"
+              variant="contained"
+              onClick={() => onPublish(id)}
+            >
+              Go Live
+            </Button>
+          )}
         </Box>
 
-        {published ? (
-          <Button 
-            size="small" 
-            color="warning"
-            variant="contained"
-            onClick={() => onUnpublish(id)}
+        {published && (
+          <Button
+            size="small"
+            variant="outlined"
+            component={Link}
+            to={`/listings/bookings/${id}`}
+            fullWidth
           >
-            Unpublish
-          </Button>
-        ) : (
-          <Button 
-            size="small" 
-            color="primary"
-            variant="contained"
-            onClick={() => onPublish(id)}
-          >
-            Go Live
+            Manage Bookings
           </Button>
         )}
       </CardActions>
